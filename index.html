@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Vocabulary Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #001233 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .tab.active {
+            background: #1d3557;
+            color: white;
+            border-color: #1d3557;
+        }
+
+        .content-panel {
+            display: none;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 30px 25px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-front {
+            background: #0d1b2a;
+            color: #e0e0e0;
+            border: 1px solid rgba(29, 53, 87, 0.5);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #1a3a0f 0%, #2d5016 100%);
+            transform: rotateY(180deg);
+            color: white;
+            border: 1px solid rgba(45, 80, 22, 0.5);
+        }
+
+        .card-label {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            margin-bottom: 20px;
+        }
+
+        .card-word {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .card-hint {
+            font-size: 1em;
+            opacity: 0.7;
+            text-align: center;
+        }
+
+        .card-conjugations {
+            font-size: 1.05em;
+            opacity: 0.9;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            line-height: 1.6;
+            text-align: center;
+            font-weight: 500;
+            white-space: pre-line;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #1d3557;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #14293f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(29, 53, 87, 0.4);
+        }
+
+        .btn-success {
+            background: #457b9d;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #5a92b3;
+        }
+
+        .btn-skip {
+            background: #1d3557;
+            color: white;
+        }
+
+        .btn-skip:hover {
+            background: #14293f;
+        }
+
+        .stats {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid rgba(29, 53, 87, 0.5);
+            padding: 12px 15px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            margin-bottom: 12px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #457b9d;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #9ca3af;
+            margin-top: 5px;
+        }
+
+        .vocab-list {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid rgba(29, 53, 87, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .vocab-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(29, 53, 87, 0.4);
+        }
+
+        .vocab-item:last-child {
+            border-bottom: none;
+        }
+
+        .vocab-words {
+            flex: 1;
+        }
+
+        .vocab-spanish {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+        }
+
+        .vocab-english {
+            color: #9ca3af;
+        }
+
+        .vocab-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-learning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-known {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+        .add-form {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid rgba(29, 53, 87, 0.5);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(29, 53, 87, 0.5);
+            background: rgba(0, 18, 51, 0.5);
+            color: #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1d3557;
+            background: rgba(0, 18, 51, 0.7);
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .card-word {
+                font-size: 2em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇪🇸 ¡tarjetas! 🇪🇸</h1>
+            <p class="subtitle">500 most common words</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('practice')">Practice</button>
+            <button class="tab" onclick="showTab('manage')">Manage Vocab</button>
+            <button class="tab" onclick="showTab('add')">Add New</button>
+        </div>
+
+        <!-- Practice Panel -->
+        <div id="practice" class="content-panel active">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="learningCards">0</div>
+                    <div class="stat-label">Learning</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="knownCards">0</div>
+                    <div class="stat-label">Known</div>
+                </div>
+            </div>
+
+            <div id="practiceContent"></div>
+        </div>
+
+        <!-- Manage Vocab Panel -->
+        <div id="manage" class="content-panel">
+            <div class="vocab-list" id="vocabList"></div>
+        </div>
+
+        <!-- Add New Panel -->
+        <div id="add" class="content-panel">
+            <div class="add-form">
+                <h2 style="margin-bottom: 20px; color: #457b9d;">Add New Vocabulary</h2>
+                <div class="form-group">
+                    <label>Spanish Word/Phrase</label>
+                    <input type="text" id="spanishInput" placeholder="e.g., Hola">
+                </div>
+                <div class="form-group">
+                    <label>English Translation</label>
+                    <input type="text" id="englishInput" placeholder="e.g., Hello">
+                </div>
+                <button class="btn btn-primary" onclick="addVocab()" style="width: 100%;">Add to Deck</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize vocabulary with 500 most common Spanish words
+        let vocabulary = [
+            { spanish: "el", english: "the (masculine)", status: "learning" },
+            { spanish: "de", english: "of, from", status: "learning" },
+            { spanish: "que", english: "that, which", status: "learning" },
+            { spanish: "y", english: "and", status: "learning" },
+            { spanish: "a", english: "to, at", status: "learning" },
+            { spanish: "en", english: "in, on", status: "learning" },
+            { spanish: "un", english: "a, an (masculine)", status: "learning" },
+            { spanish: "ser", english: "to be (permanent)", status: "learning", conjugations: "soy, eres, es, somos, sois, son" },
+            { spanish: "se", english: "oneself, himself, herself", status: "learning" },
+            { spanish: "no", english: "no, not", status: "learning" },
+            { spanish: "haber", english: "to have (auxiliary)", status: "learning", conjugations: "he, has, ha, hemos, habéis, han" },
+            { spanish: "por", english: "for, by, through", status: "learning" },
+            { spanish: "con", english: "with", status: "learning" },
+            { spanish: "su", english: "his, her, their", status: "learning" },
+            { spanish: "para", english: "for, in order to", status: "learning" },
+            { spanish: "como", english: "like, as, how", status: "learning" },
+            { spanish: "estar", english: "to be (temporary)", status: "learning", conjugations: "estoy, estás, está, estamos, estáis, están" },
+            { spanish: "tener", english: "to have", status: "learning", conjugations: "tengo, tienes, tiene, tenemos, tenéis, tienen" },
+            { spanish: "le", english: "to him, to her", status: "learning" },
+            { spanish: "lo", english: "it, him (object)", status: "learning" },
+            { spanish: "todo", english: "all, everything", status: "learning" },
+            { spanish: "pero", english: "but", status: "learning" },
+            { spanish: "más", english: "more, most", status: "learning" },
+            { spanish: "hacer", english: "to do, to make", status: "learning", conjugations: "hago, haces, hace, hacemos, hacéis, hacen" },
+            { spanish: "o", english: "or", status: "learning" },
+            { spanish: "poder", english: "to be able to, can", status: "learning", conjugations: "puedo, puedes, puede, podemos, podéis, pueden" },
+            { spanish: "decir", english: "to say, to tell", status: "learning", conjugations: "digo, dices, dice, decimos, decís, dicen" },
+            { spanish: "este", english: "this (masculine)", status: "learning" },
+            { spanish: "ir", english: "to go", status: "learning", conjugations: "voy, vas, va, vamos, vais, van" },
+            { spanish: "otro", english: "other, another", status: "learning" },
+            { spanish: "ese", english: "that (masculine)", status: "learning" },
+            { spanish: "la", english: "the (feminine)", status: "learning" },
+            { spanish: "si", english: "if", status: "learning" },
+            { spanish: "me", english: "me, myself", status: "learning" },
+            { spanish: "ya", english: "already, now", status: "learning" },
+            { spanish: "ver", english: "to see", status: "learning", conjugations: "veo, ves, ve, vemos, veis, ven" },
+            { spanish: "porque", english: "because", status: "learning" },
+            { spanish: "dar", english: "to give", status: "learning", conjugations: "doy, das, da, damos, dais, dan" },
+            { spanish: "cuando", english: "when", status: "learning" },
+            { spanish: "él", english: "he", status: "learning" },
+            { spanish: "muy", english: "very", status: "learning" },
+            { spanish: "sin", english: "without", status: "learning" },
+            { spanish: "vez", english: "time, occasion", status: "learning" },
+            { spanish: "mucho", english: "much, many, a lot", status: "learning" },
+            { spanish: "saber", english: "to know (facts)", status: "learning", conjugations: "sé, sabes, sabe, sabemos, sabéis, saben" },
+            { spanish: "qué", english: "what", status: "learning" },
+            { spanish: "sobre", english: "about, on, over", status: "learning" },
+            { spanish: "mi", english: "my", status: "learning" },
+            { spanish: "alguno", english: "some, any", status: "learning" },
+            { spanish: "mismo", english: "same", status: "learning" },
+            { spanish: "yo", english: "I", status: "learning" },
+            { spanish: "también", english: "also, too", status: "learning" },
+            { spanish: "hasta", english: "until, even", status: "learning" },
+            { spanish: "año", english: "year", status: "learning" },
+            { spanish: "dos", english: "two", status: "learning" },
+            { spanish: "querer", english: "to want, to love", status: "learning", conjugations: "quiero, quieres, quiere, queremos, queréis, quieren" },
+            { spanish: "entre", english: "between, among", status: "learning" },
+            { spanish: "así", english: "thus, so, like this", status: "learning" },
+            { spanish: "primero", english: "first", status: "learning" },
+            { spanish: "desde", english: "from, since", status: "learning" },
+            { spanish: "grande", english: "big, large, great", status: "learning" },
+            { spanish: "eso", english: "that (neuter)", status: "learning" },
+            { spanish: "ni", english: "neither, nor", status: "learning" },
+            { spanish: "nos", english: "us, ourselves", status: "learning" },
+            { spanish: "llegar", english: "to arrive", status: "learning", conjugations: "llego, llegas, llega, llegamos, llegáis, llegan" },
+            { spanish: "pasar", english: "to pass, to happen", status: "learning", conjugations: "paso, pasas, pasa, pasamos, pasáis, pasan" },
+            { spanish: "tiempo", english: "time, weather", status: "learning" },
+            { spanish: "ella", english: "she", status: "learning" },
+            { spanish: "sí", english: "yes", status: "learning" },
+            { spanish: "día", english: "day", status: "learning" },
+            { spanish: "uno", english: "one", status: "learning" },
+            { spanish: "bien", english: "well, good", status: "learning" },
+            { spanish: "poco", english: "little, few", status: "learning" },
+            { spanish: "deber", english: "must, should, to owe", status: "learning", conjugations: "debo, debes, debe, debemos, debéis, deben" },
+            { spanish: "entonces", english: "then, so", status: "learning" },
+            { spanish: "poner", english: "to put, to place", status: "learning", conjugations: "pongo, pones, pone, ponemos, ponéis, ponen" },
+            { spanish: "cosa", english: "thing", status: "learning" },
+            { spanish: "tanto", english: "so much", status: "learning" },
+            { spanish: "hombre", english: "man", status: "learning" },
+            { spanish: "parecer", english: "to seem, to appear", status: "learning", conjugations: "parezco, pareces, parece, parecemos, parecéis, parecen" },
+            { spanish: "nuestro", english: "our, ours", status: "learning" },
+            { spanish: "tan", english: "so, as", status: "learning" },
+            { spanish: "donde", english: "where", status: "learning" },
+            { spanish: "ahora", english: "now", status: "learning" },
+            { spanish: "parte", english: "part", status: "learning" },
+            { spanish: "después", english: "after, later", status: "learning" },
+            { spanish: "vida", english: "life", status: "learning" },
+            { spanish: "quedar", english: "to stay, to remain", status: "learning", conjugations: "quedo, quedas, queda, quedamos, quedáis, quedan" },
+            { spanish: "siempre", english: "always", status: "learning" },
+            { spanish: "creer", english: "to believe", status: "learning", conjugations: "creo, crees, cree, creemos, creéis, creen" },
+            { spanish: "hablar", english: "to speak, to talk", status: "learning", conjugations: "hablo, hablas, habla, hablamos, habláis, hablan" },
+            { spanish: "llevar", english: "to carry, to wear", status: "learning", conjugations: "llevo, llevas, lleva, llevamos, lleváis, llevan" },
+            { spanish: "dejar", english: "to leave, to let", status: "learning", conjugations: "dejo, dejas, deja, dejamos, dejáis, dejan" },
+            { spanish: "nada", english: "nothing", status: "learning" },
+            { spanish: "cada", english: "each, every", status: "learning" },
+            { spanish: "seguir", english: "to follow, to continue", status: "learning", conjugations: "sigo, sigues, sigue, seguimos, seguís, siguen" },
+            { spanish: "menos", english: "less, fewer", status: "learning" },
+            { spanish: "nuevo", english: "new", status: "learning" },
+            { spanish: "encontrar", english: "to find", status: "learning", conjugations: "encuentro, encuentras, encuentra, encontramos, encontráis, encuentran" },
+            { spanish: "algo", english: "something", status: "learning" },
+            { spanish: "solo", english: "alone, only", status: "learning" },
+            { spanish: "decir", english: "to say", status: "learning", conjugations: "digo, dices, dice, decimos, decís, dicen" },
+            { spanish: "mundo", english: "world", status: "learning" },
+            { spanish: "país", english: "country", status: "learning" },
+            { spanish: "contra", english: "against", status: "learning" },
+            { spanish: "aquí", english: "here", status: "learning" },
+            { spanish: "casa", english: "house", status: "learning" },
+            { spanish: "último", english: "last", status: "learning" },
+            { spanish: "salir", english: "to leave, to go out", status: "learning", conjugations: "salgo, sales, sale, salimos, salís, salen" },
+            { spanish: "mientras", english: "while", status: "learning" },
+            { spanish: "quién", english: "who", status: "learning" },
+            { spanish: "dar", english: "to give", status: "learning", conjugations: "doy, das, da, damos, dais, dan" },
+            { spanish: "trabajo", english: "work, job", status: "learning" },
+            { spanish: "allí", english: "there", status: "learning" },
+            { spanish: "través", english: "through", status: "learning" },
+            { spanish: "venir", english: "to come", status: "learning", conjugations: "vengo, vienes, viene, venimos, venís, vienen" },
+            { spanish: "mejor", english: "better, best", status: "learning" },
+            { spanish: "antes", english: "before", status: "learning" },
+            { spanish: "trabajar", english: "to work", status: "learning", conjugations: "trabajo, trabajas, trabaja, trabajamos, trabajáis, trabajan" },
+            { spanish: "sólo", english: "only", status: "learning" },
+            { spanish: "año", english: "year", status: "learning" },
+            { spanish: "conocer", english: "to know (people/places)", status: "learning", conjugations: "conozco, conoces, conoce, conocemos, conocéis, conocen" },
+            { spanish: "agua", english: "water", status: "learning" },
+            { spanish: "comer", english: "to eat", status: "learning", conjugations: "como, comes, come, comemos, coméis, comen" },
+            { spanish: "hora", english: "hour, time", status: "learning" },
+            { spanish: "luego", english: "then, later", status: "learning" },
+            { spanish: "pensar", english: "to think", status: "learning", conjugations: "pienso, piensas, piensa, pensamos, pensáis, piensan" },
+            { spanish: "salir", english: "to leave", status: "learning", conjugations: "salgo, sales, sale, salimos, salís, salen" },
+            { spanish: "volver", english: "to return", status: "learning", conjugations: "vuelvo, vuelves, vuelve, volvemos, volvéis, vuelven" },
+            { spanish: "tomar", english: "to take, to drink", status: "learning", conjugations: "tomo, tomas, toma, tomamos, tomáis, toman" },
+            { spanish: "mano", english: "hand", status: "learning" },
+            { spanish: "vez", english: "time", status: "learning" },
+            { spanish: "puede", english: "he/she can", status: "learning" },
+            { spanish: "empezar", english: "to begin", status: "learning", conjugations: "empiezo, empiezas, empieza, empezamos, empezáis, empiezan" },
+            { spanish: "llamar", english: "to call", status: "learning", conjugations: "llamo, llamas, llama, llamamos, llamáis, llaman" },
+            { spanish: "vivir", english: "to live", status: "learning", conjugations: "vivo, vives, vive, vivimos, vivís, viven" },
+            { spanish: "sentir", english: "to feel", status: "learning", conjugations: "siento, sientes, siente, sentimos, sentís, sienten" },
+            { spanish: "tratar", english: "to try, to treat", status: "learning", conjugations: "trato, tratas, trata, tratamos, tratáis, tratan" },
+            { spanish: "mirar", english: "to look at, to watch", status: "learning", conjugations: "miro, miras, mira, miramos, miráis, miran" },
+            { spanish: "contar", english: "to count, to tell", status: "learning", conjugations: "cuento, cuentas, cuenta, contamos, contáis, cuentan" },
+            { spanish: "entrar", english: "to enter", status: "learning", conjugations: "entro, entras, entra, entramos, entráis, entran" },
+            { spanish: "calle", english: "street", status: "learning" },
+            { spanish: "empezar", english: "to start", status: "learning", conjugations: "empiezo, empiezas, empieza, empezamos, empezáis, empiezan" },
+            { spanish: "hasta", english: "until", status: "learning" },
+            { spanish: "dónde", english: "where", status: "learning" },
+            { spanish: "hoy", english: "today", status: "learning" },
+            { spanish: "nombre", english: "name", status: "learning" },
+            { spanish: "bueno", english: "good", status: "learning" },
+            { spanish: "esperar", english: "to wait, to hope", status: "learning", conjugations: "espero, esperas, espera, esperamos, esperáis, esperan" },
+            { spanish: "cuál", english: "which", status: "learning" },
+            { spanish: "gente", english: "people", status: "learning" },
+            { spanish: "hijo", english: "son", status: "learning" },
+            { spanish: "ciudad", english: "city", status: "learning" },
+            { spanish: "amigo", english: "friend", status: "learning" },
+            { spanish: "perder", english: "to lose", status: "learning", conjugations: "pierdo, pierdes, pierde, perdemos, perdéis, pierden" },
+            { spanish: "escuchar", english: "to listen", status: "learning", conjugations: "escucho, escuchas, escucha, escuchamos, escucháis, escuchan" },
+            { spanish: "cambiar", english: "to change", status: "learning", conjugations: "cambio, cambias, cambia, cambiamos, cambiáis, cambian" },
+            { spanish: "preguntar", english: "to ask", status: "learning", conjugations: "pregunto, preguntas, pregunta, preguntamos, preguntáis, preguntan" },
+            { spanish: "abrir", english: "to open", status: "learning", conjugations: "abro, abres, abre, abrimos, abrís, abren" },
+            { spanish: "comprar", english: "to buy", status: "learning", conjugations: "compro, compras, compra, compramos, compráis, compran" },
+            { spanish: "escribir", english: "to write", status: "learning", conjugations: "escribo, escribes, escribe, escribimos, escribís, escriben" },
+            { spanish: "mujer", english: "woman", status: "learning" },
+            { spanish: "padre", english: "father", status: "learning" },
+            { spanish: "madre", english: "mother", status: "learning" },
+            { spanish: "importar", english: "to matter, to import", status: "learning", conjugations: "importo, importas, importa, importamos, importáis, importan" },
+            { spanish: "recibir", english: "to receive", status: "learning", conjugations: "recibo, recibes, recibe, recibimos, recibís, reciben" },
+            { spanish: "pueblo", english: "town, people", status: "learning" },
+            { spanish: "mañana", english: "tomorrow, morning", status: "learning" },
+            { spanish: "noche", english: "night", status: "learning" },
+            { spanish: "mes", english: "month", status: "learning" },
+            { spanish: "ojo", english: "eye", status: "learning" },
+            { spanish: "cabo", english: "end, cape", status: "learning" },
+            { spanish: "luz", english: "light", status: "learning" },
+            { spanish: "clase", english: "class", status: "learning" },
+            { spanish: "reunir", english: "to gather", status: "learning", conjugations: "reúno, reúnes, reúne, reunimos, reunís, reúnen" },
+            { spanish: "recordar", english: "to remember", status: "learning", conjugations: "recuerdo, recuerdas, recuerda, recordamos, recordáis, recuerdan" },
+            { spanish: "terminar", english: "to finish", status: "learning", conjugations: "termino, terminas, termina, terminamos, terminái s, terminan" },
+            { spanish: "permitir", english: "to allow, to permit", status: "learning", conjugations: "permito, permites, permite, permitimos, permitís, permiten" },
+            { spanish: "aparecer", english: "to appear", status: "learning", conjugations: "aparezco, apareces, aparece, aparecemos, aparecéis, aparecen" },
+            { spanish: "conseguir", english: "to get, to obtain", status: "learning", conjugations: "consigo, consigues, consigue, conseguimos, conseguís, consiguen" },
+            { spanish: "comenzar", english: "to begin", status: "learning", conjugations: "comienzo, comienzas, comienza, comenzamos, comenzáis, comienzan" },
+            { spanish: "servir", english: "to serve", status: "learning", conjugations: "sirvo, sirves, sirve, servimos, servís, sirven" },
+            { spanish: "sacar", english: "to take out", status: "learning", conjugations: "saco, sacas, saca, sacamos, sacáis, sacan" },
+            { spanish: "necesitar", english: "to need", status: "learning", conjugations: "necesito, necesitas, necesita, necesitamos, necesitáis, necesitan" },
+            { spanish: "mantener", english: "to maintain", status: "learning", conjugations: "mantengo, mantienes, mantiene, mantenemos, mantenéis, mantienen" },
+            { spanish: "resultar", english: "to turn out", status: "learning", conjugations: "resulto, resultas, resulta, resultamos, resultáis, resultan" },
+            { spanish: "leer", english: "to read", status: "learning", conjugations: "leo, lees, lee, leemos, leéis, leen" },
+            { spanish: "caer", english: "to fall", status: "learning", conjugations: "caigo, caes, cae, caemos, caéis, caen" },
+            { spanish: "cambiar", english: "to change", status: "learning", conjugations: "cambio, cambias, cambia, cambiamos, cambiáis, cambian" },
+            { spanish: "presentar", english: "to present", status: "learning", conjugations: "presento, presentas, presenta, presentamos, presentáis, presentan" },
+            { spanish: "crear", english: "to create", status: "learning", conjugations: "creo, creas, crea, creamos, creáis, crean" },
+            { spanish: "abrir", english: "to open", status: "learning", conjugations: "abro, abres, abre, abrimos, abrís, abren" },
+            { spanish: "considerar", english: "to consider", status: "learning", conjugations: "considero, consideras, considera, consideramos, consideráis, consideran" },
+            { spanish: "oír", english: "to hear", status: "learning", conjugations: "oigo, oyes, oye, oímos, oís, oyen" },
+            { spanish: "acabar", english: "to finish", status: "learning", conjugations: "acabo, acabas, acaba, acabamos, acabáis, acaban" },
+            { spanish: "volver", english: "to return", status: "learning", conjugations: "vuelvo, vuelves, vuelve, volvemos, volvéis, vuelven" },
+            { spanish: "tomar", english: "to take", status: "learning", conjugations: "tomo, tomas, toma, tomamos, tomáis, toman" },
+            { spanish: "conocer", english: "to know", status: "learning", conjugations: "conozco, conoces, conoce, conocemos, conocéis, conocen" },
+            { spanish: "producir", english: "to produce", status: "learning", conjugations: "produzco, produces, produce, producimos, producís, producen" },
+            { spanish: "sentir", english: "to feel", status: "learning", conjugations: "siento, sientes, siente, sentimos, sentís, sienten" },
+            { spanish: "mostrar", english: "to show", status: "learning", conjugations: "muestro, muestras, muestra, mostramos, mostráis, muestran" },
+            { spanish: "buscar", english: "to look for, to search", status: "learning", conjugations: "busco, buscas, busca, buscamos, buscáis, buscan" },
+            { spanish: "explicar", english: "to explain", status: "learning", conjugations: "explico, explicas, explica, explicamos, explicáis, explican" },
+            { spanish: "tratar", english: "to try, to treat", status: "learning", conjugations: "trato, tratas, trata, tratamos, tratáis, tratan" },
+            { spanish: "beber", english: "to drink", status: "learning", conjugations: "bebo, bebes, bebe, bebemos, bebéis, beben" },
+            { spanish: "estudiar", english: "to study", status: "learning", conjugations: "estudio, estudias, estudia, estudiamos, estudiáis, estudian" },
+            { spanish: "bailar", english: "to dance", status: "learning", conjugations: "bailo, bailas, baila, bailamos, bailáis, bailan" },
+            { spanish: "cerrar", english: "to close", status: "learning", conjugations: "cierro, cierras, cierra, cerramos, cerráis, cierran" },
+            { spanish: "correr", english: "to run", status: "learning", conjugations: "corro, corres, corre, corremos, corréis, corren" },
+            { spanish: "cantar", english: "to sing", status: "learning", conjugations: "canto, cantas, canta, cantamos, cantáis, cantan" },
+            { spanish: "jugar", english: "to play", status: "learning", conjugations: "juego, juegas, juega, jugamos, jugáis, juegan" },
+            { spanish: "dormir", english: "to sleep", status: "learning", conjugations: "duermo, duermes, duerme, dormimos, dormís, duermen" },
+            { spanish: "nadar", english: "to swim", status: "learning", conjugations: "nado, nadas, nada, nadamos, nadáis, nadan" },
+            { spanish: "viajar", english: "to travel", status: "learning", conjugations: "viajo, viajas, viaja, viajamos, viajáis, viajan" },
+            { spanish: "caminar", english: "to walk", status: "learning", conjugations: "camino, caminas, camina, caminamos, camináis, caminan" },
+            { spanish: "cocinar", english: "to cook", status: "learning", conjugations: "cocino, cocinas, cocina, cocinamos, cocináis, cocinan" },
+            { spanish: "limpiar", english: "to clean", status: "learning", conjugations: "limpio, limpias, limpia, limpiamos, limpiáis, limpian" },
+            { spanish: "ayudar", english: "to help", status: "learning", conjugations: "ayudo, ayudas, ayuda, ayudamos, ayudáis, ayudan" },
+            { spanish: "subir", english: "to go up, to climb", status: "learning", conjugations: "subo, subes, sube, subimos, subís, suben" },
+            { spanish: "bajar", english: "to go down, to lower", status: "learning", conjugations: "bajo, bajas, baja, bajamos, bajáis, bajan" },
+            { spanish: "descansar", english: "to rest", status: "learning", conjugations: "descanso, descansas, descansa, descansamos, descansáis, descansan" },
+            { spanish: "pagar", english: "to pay", status: "learning", conjugations: "pago, pagas, paga, pagamos, pagáis, pagan" },
+            { spanish: "amar", english: "to love", status: "learning", conjugations: "amo, amas, ama, amamos, amáis, aman" },
+            { spanish: "odiar", english: "to hate", status: "learning", conjugations: "odio, odias, odia, odiamos, odiáis, odian" },
+            { spanish: "llorar", english: "to cry", status: "learning", conjugations: "lloro, lloras, llora, lloramos, lloráis, lloran" },
+            { spanish: "reír", english: "to laugh", status: "learning", conjugations: "río, ríes, ríe, reímos, reís, ríen" },
+            { spanish: "enseñar", english: "to teach, to show", status: "learning", conjugations: "enseño, enseñas, enseña, enseñamos, enseñáis, enseñan" },
+            { spanish: "aprender", english: "to learn", status: "learning", conjugations: "aprendo, aprendes, aprende, aprendemos, aprendéis, aprenden" },
+            { spanish: "olvidar", english: "to forget", status: "learning", conjugations: "olvido, olvidas, olvida, olvidamos, olvidáis, olvidan" },
+            { spanish: "entender", english: "to understand", status: "learning", conjugations: "entiendo, entiendes, entiende, entendemos, entendéis, entienden" },
+            { spanish: "matar", english: "to kill", status: "learning", conjugations: "mato, matas, mata, matamos, matáis, matan" },
+            { spanish: "nacer", english: "to be born", status: "learning", conjugations: "nazco, naces, nace, nacemos, nacéis, nacen" },
+            { spanish: "morir", english: "to die", status: "learning", conjugations: "muero, mueres, muere, morimos, morís, mueren" },
+            { spanish: "vender", english: "to sell", status: "learning", conjugations: "vendo, vendes, vende, vendemos, vendéis, venden" },
+            { spanish: "construir", english: "to build", status: "learning", conjugations: "construyo, construyes, construye, construimos, construís, construyen" },
+            { spanish: "romper", english: "to break", status: "learning", conjugations: "rompo, rompes, rompe, rompemos, rompéis, rompen" },
+            { spanish: "ganar", english: "to win, to earn", status: "learning", conjugations: "gano, ganas, gana, ganamos, ganáis, ganan" },
+            { spanish: "enviar", english: "to send", status: "learning", conjugations: "envío, envías, envía, enviamos, enviáis, envían" },
+            { spanish: "ofrecer", english: "to offer", status: "learning", conjugations: "ofrezco, ofreces, ofrece, ofrecemos, ofrecéis, ofrecen" },
+            { spanish: "traer", english: "to bring", status: "learning", conjugations: "traigo, traes, trae, traemos, traéis, traen" },
+            { spanish: "levantarse", english: "to get up", status: "learning", conjugations: "me levanto, te levantas, se levanta, nos levantamos, os levantáis, se levantan" },
+            { spanish: "sentarse", english: "to sit down", status: "learning", conjugations: "me siento, te sientas, se sienta, nos sentamos, os sentáis, se sientan" },
+            { spanish: "acostarse", english: "to go to bed", status: "learning", conjugations: "me acuesto, te acuestas, se acuesta, nos acostamos, os acostáis, se acuestan" },
+            { spanish: "vestirse", english: "to get dressed", status: "learning", conjugations: "me visto, te vistes, se viste, nos vestimos, os vestís, se visten" },
+            { spanish: "lavarse", english: "to wash oneself", status: "learning", conjugations: "me lavo, te lavas, se lava, nos lavamos, os laváis, se lavan" },
+            { spanish: "gusta", english: "likes (gustar)", status: "learning" },
+            { spanish: "gustar", english: "to like, to please", status: "learning", conjugations: "me gusta(n), te gusta(n), le gusta(n), nos gusta(n), os gusta(n), les gusta(n)" },
+            { spanish: "encantar", english: "to love, to delight", status: "learning", conjugations: "me encanta(n), te encanta(n), le encanta(n), nos encanta(n), os encanta(n), les encanta(n)" },
+            { spanish: "importar", english: "to matter", status: "learning", conjugations: "importo, importas, importa, importamos, importáis, importan" },
+            { spanish: "molestar", english: "to bother", status: "learning", conjugations: "me molesta(n), te molesta(n), le molesta(n), nos molesta(n), os molesta(n), les molesta(n)" },
+            { spanish: "faltar", english: "to lack, to be missing", status: "learning", conjugations: "me falta(n), te falta(n), le falta(n), nos falta(n), os falta(n), les falta(n)" },
+            { spanish: "quedar", english: "to remain, to be left", status: "learning", conjugations: "quedo, quedas, queda, quedamos, quedáis, quedan" },
+            { spanish: "doler", english: "to hurt, to ache", status: "learning", conjugations: "me duele(n), te duele(n), le duele(n), nos duele(n), os duele(n), les duele(n)" },
+            { spanish: "preocupar", english: "to worry", status: "learning", conjugations: "me preocupa(n), te preocupa(n), le preocupa(n), nos preocupa(n), os preocupa(n), les preocupa(n)" },
+            { spanish: "interesar", english: "to interest", status: "learning", conjugations: "me interesa(n), te interesa(n), le interesa(n), nos interesa(n), os interesa(n), les interesa(n)" },
+            { spanish: "grande", english: "big, large", status: "learning" },
+            { spanish: "pequeño", english: "small", status: "learning" },
+            { spanish: "largo", english: "long", status: "learning" },
+            { spanish: "corto", english: "short", status: "learning" },
+            { spanish: "alto", english: "tall, high", status: "learning" },
+            { spanish: "bajo", english: "short, low", status: "learning" },
+            { spanish: "rico", english: "rich, delicious", status: "learning" },
+            { spanish: "pobre", english: "poor", status: "learning" },
+            { spanish: "joven", english: "young", status: "learning" },
+            { spanish: "viejo", english: "old", status: "learning" },
+            { spanish: "nuevo", english: "new", status: "learning" },
+            { spanish: "antiguo", english: "old, ancient", status: "learning" },
+            { spanish: "feliz", english: "happy", status: "learning" },
+            { spanish: "triste", english: "sad", status: "learning" },
+            { spanish: "contento", english: "content, happy", status: "learning" },
+            { spanish: "enojado", english: "angry", status: "learning" },
+            { spanish: "cansado", english: "tired", status: "learning" },
+            { spanish: "fácil", english: "easy", status: "learning" },
+            { spanish: "difícil", english: "difficult", status: "learning" },
+            { spanish: "rápido", english: "fast", status: "learning" },
+            { spanish: "lento", english: "slow", status: "learning" },
+            { spanish: "caliente", english: "hot", status: "learning" },
+            { spanish: "frío", english: "cold", status: "learning" },
+            { spanish: "abierto", english: "open", status: "learning" },
+            { spanish: "cerrado", english: "closed", status: "learning" },
+            { spanish: "bonito", english: "pretty", status: "learning" },
+            { spanish: "feo", english: "ugly", status: "learning" },
+            { spanish: "fuerte", english: "strong", status: "learning" },
+            { spanish: "débil", english: "weak", status: "learning" },
+            { spanish: "claro", english: "clear, light", status: "learning" },
+            { spanish: "oscuro", english: "dark", status: "learning" },
+            { spanish: "limpio", english: "clean", status: "learning" },
+            { spanish: "sucio", english: "dirty", status: "learning" },
+            { spanish: "lleno", english: "full", status: "learning" },
+            { spanish: "vacío", english: "empty", status: "learning" },
+            { spanish: "blanco", english: "white", status: "learning" },
+            { spanish: "negro", english: "black", status: "learning" },
+            { spanish: "rojo", english: "red", status: "learning" },
+            { spanish: "azul", english: "blue", status: "learning" },
+            { spanish: "verde", english: "green", status: "learning" },
+            { spanish: "amarillo", english: "yellow", status: "learning" },
+            { spanish: "naranja", english: "orange", status: "learning" },
+            { spanish: "gris", english: "gray", status: "learning" },
+            { spanish: "marrón", english: "brown", status: "learning" },
+            { spanish: "rosa", english: "pink", status: "learning" },
+            { spanish: "morado", english: "purple", status: "learning" },
+            { spanish: "libro", english: "book", status: "learning" },
+            { spanish: "mesa", english: "table", status: "learning" },
+            { spanish: "silla", english: "chair", status: "learning" },
+            { spanish: "puerta", english: "door", status: "learning" },
+            { spanish: "ventana", english: "window", status: "learning" },
+            { spanish: "coche", english: "car", status: "learning" },
+            { spanish: "cama", english: "bed", status: "learning" },
+            { spanish: "habitación", english: "room", status: "learning" },
+            { spanish: "cocina", english: "kitchen", status: "learning" },
+            { spanish: "baño", english: "bathroom", status: "learning" },
+            { spanish: "jardín", english: "garden", status: "learning" },
+            { spanish: "oficina", english: "office", status: "learning" },
+            { spanish: "escuela", english: "school", status: "learning" },
+            { spanish: "hospital", english: "hospital", status: "learning" },
+            { spanish: "tienda", english: "store, shop", status: "learning" },
+            { spanish: "restaurante", english: "restaurant", status: "learning" },
+            { spanish: "café", english: "coffee, café", status: "learning" },
+            { spanish: "bar", english: "bar", status: "learning" },
+            { spanish: "parque", english: "park", status: "learning" },
+            { spanish: "playa", english: "beach", status: "learning" },
+            { spanish: "montaña", english: "mountain", status: "learning" },
+            { spanish: "río", english: "river", status: "learning" },
+            { spanish: "mar", english: "sea", status: "learning" },
+            { spanish: "lago", english: "lake", status: "learning" },
+            { spanish: "bosque", english: "forest", status: "learning" },
+            { spanish: "cielo", english: "sky", status: "learning" },
+            { spanish: "tierra", english: "earth, land", status: "learning" },
+            { spanish: "sol", english: "sun", status: "learning" },
+            { spanish: "luna", english: "moon", status: "learning" },
+            { spanish: "estrella", english: "star", status: "learning" },
+            { spanish: "árbol", english: "tree", status: "learning" },
+            { spanish: "flor", english: "flower", status: "learning" },
+            { spanish: "animal", english: "animal", status: "learning" },
+            { spanish: "perro", english: "dog", status: "learning" },
+            { spanish: "gato", english: "cat", status: "learning" },
+            { spanish: "pájaro", english: "bird", status: "learning" },
+            { spanish: "pez", english: "fish", status: "learning" },
+            { spanish: "caballo", english: "horse", status: "learning" },
+            { spanish: "vaca", english: "cow", status: "learning" },
+            { spanish: "cerdo", english: "pig", status: "learning" },
+            { spanish: "pollo", english: "chicken", status: "learning" },
+            { spanish: "pan", english: "bread", status: "learning" },
+            { spanish: "leche", english: "milk", status: "learning" },
+            { spanish: "queso", english: "cheese", status: "learning" },
+            { spanish: "huevo", english: "egg", status: "learning" },
+            { spanish: "carne", english: "meat", status: "learning" },
+            { spanish: "pescado", english: "fish (food)", status: "learning" },
+            { spanish: "fruta", english: "fruit", status: "learning" },
+            { spanish: "verdura", english: "vegetable", status: "learning" },
+            { spanish: "manzana", english: "apple", status: "learning" },
+            { spanish: "naranja", english: "orange (fruit)", status: "learning" },
+            { spanish: "plátano", english: "banana", status: "learning" },
+            { spanish: "tomate", english: "tomato", status: "learning" },
+            { spanish: "patata", english: "potato", status: "learning" },
+            { spanish: "arroz", english: "rice", status: "learning" },
+            { spanish: "pasta", english: "pasta", status: "learning" },
+            { spanish: "sopa", english: "soup", status: "learning" },
+            { spanish: "ensalada", english: "salad", status: "learning" },
+            { spanish: "postre", english: "dessert", status: "learning" },
+            { spanish: "vino", english: "wine", status: "learning" },
+            { spanish: "cerveza", english: "beer", status: "learning" },
+            { spanish: "té", english: "tea", status: "learning" },
+            { spanish: "azúcar", english: "sugar", status: "learning" },
+            { spanish: "sal", english: "salt", status: "learning" },
+            { spanish: "aceite", english: "oil", status: "learning" },
+            { spanish: "número", english: "number", status: "learning" },
+            { spanish: "tres", english: "three", status: "learning" },
+            { spanish: "cuatro", english: "four", status: "learning" },
+            { spanish: "cinco", english: "five", status: "learning" },
+            { spanish: "seis", english: "six", status: "learning" },
+            { spanish: "siete", english: "seven", status: "learning" },
+            { spanish: "ocho", english: "eight", status: "learning" },
+            { spanish: "nueve", english: "nine", status: "learning" },
+            { spanish: "diez", english: "ten", status: "learning" },
+            { spanish: "cien", english: "hundred", status: "learning" },
+            { spanish: "mil", english: "thousand", status: "learning" },
+            { spanish: "millón", english: "million", status: "learning" },
+            { spanish: "lunes", english: "Monday", status: "learning" },
+            { spanish: "martes", english: "Tuesday", status: "learning" },
+            { spanish: "miércoles", english: "Wednesday", status: "learning" },
+            { spanish: "jueves", english: "Thursday", status: "learning" },
+            { spanish: "viernes", english: "Friday", status: "learning" },
+            { spanish: "sábado", english: "Saturday", status: "learning" },
+            { spanish: "domingo", english: "Sunday", status: "learning" },
+            { spanish: "enero", english: "January", status: "learning" },
+            { spanish: "febrero", english: "February", status: "learning" },
+            { spanish: "marzo", english: "March", status: "learning" },
+            { spanish: "abril", english: "April", status: "learning" },
+            { spanish: "mayo", english: "May", status: "learning" },
+            { spanish: "junio", english: "June", status: "learning" },
+            { spanish: "julio", english: "July", status: "learning" },
+            { spanish: "agosto", english: "August", status: "learning" },
+            { spanish: "septiembre", english: "September", status: "learning" },
+            { spanish: "octubre", english: "October", status: "learning" },
+            { spanish: "noviembre", english: "November", status: "learning" },
+            { spanish: "diciembre", english: "December", status: "learning" },
+            { spanish: "cabeza", english: "head", status: "learning" },
+            { spanish: "cara", english: "face", status: "learning" },
+            { spanish: "boca", english: "mouth", status: "learning" },
+            { spanish: "nariz", english: "nose", status: "learning" },
+            { spanish: "oreja", english: "ear", status: "learning" },
+            { spanish: "pelo", english: "hair", status: "learning" },
+            { spanish: "cuello", english: "neck", status: "learning" },
+            { spanish: "hombro", english: "shoulder", status: "learning" },
+            { spanish: "brazo", english: "arm", status: "learning" },
+            { spanish: "codo", english: "elbow", status: "learning" },
+            { spanish: "dedo", english: "finger", status: "learning" },
+            { spanish: "pierna", english: "leg", status: "learning" },
+            { spanish: "rodilla", english: "knee", status: "learning" },
+            { spanish: "pie", english: "foot", status: "learning" },
+            { spanish: "corazón", english: "heart", status: "learning" },
+            { spanish: "cuerpo", english: "body", status: "learning" },
+            { spanish: "familia", english: "family", status: "learning" },
+            { spanish: "hermano", english: "brother", status: "learning" },
+            { spanish: "hermana", english: "sister", status: "learning" },
+            { spanish: "abuelo", english: "grandfather", status: "learning" },
+            { spanish: "abuela", english: "grandmother", status: "learning" },
+            { spanish: "tío", english: "uncle", status: "learning" },
+            { spanish: "tía", english: "aunt", status: "learning" },
+            { spanish: "primo", english: "cousin (male)", status: "learning" },
+            { spanish: "prima", english: "cousin (female)", status: "learning" },
+            { spanish: "esposo", english: "husband", status: "learning" },
+            { spanish: "esposa", english: "wife", status: "learning" },
+            { spanish: "novio", english: "boyfriend", status: "learning" },
+            { spanish: "novia", english: "girlfriend", status: "learning" },
+            { spanish: "niño", english: "child, boy", status: "learning" },
+            { spanish: "niña", english: "girl", status: "learning" },
+            { spanish: "bebé", english: "baby", status: "learning" },
+            { spanish: "persona", english: "person", status: "learning" },
+            { spanish: "señor", english: "mister, sir", status: "learning" },
+            { spanish: "señora", english: "mrs, madam", status: "learning" },
+            { spanish: "doctor", english: "doctor", status: "learning" },
+            { spanish: "profesor", english: "teacher (male)", status: "learning" },
+            { spanish: "profesora", english: "teacher (female)", status: "learning" },
+            { spanish: "estudiante", english: "student", status: "learning" },
+            { spanish: "dinero", english: "money", status: "learning" },
+            { spanish: "precio", english: "price", status: "learning" },
+            { spanish: "cuenta", english: "bill, account", status: "learning" },
+            { spanish: "tarjeta", english: "card", status: "learning" },
+            { spanish: "banco", english: "bank", status: "learning" },
+            { spanish: "mercado", english: "market", status: "learning" },
+            { spanish: "problema", english: "problem", status: "learning" },
+            { spanish: "pregunta", english: "question", status: "learning" },
+            { spanish: "respuesta", english: "answer", status: "learning" },
+            { spanish: "idea", english: "idea", status: "learning" },
+            { spanish: "palabra", english: "word", status: "learning" },
+            { spanish: "lengua", english: "language, tongue", status: "learning" },
+            { spanish: "idioma", english: "language", status: "learning" },
+            { spanish: "ejemplo", english: "example", status: "learning" },
+            { spanish: "verdad", english: "truth", status: "learning" },
+            { spanish: "mentira", english: "lie", status: "learning" },
+            { spanish: "razón", english: "reason", status: "learning" },
+            { spanish: "manera", english: "way, manner", status: "learning" },
+            { spanish: "forma", english: "form, way", status: "learning" },
+            { spanish: "lugar", english: "place", status: "learning" },
+            { spanish: "momento", english: "moment", status: "learning" },
+            { spanish: "semana", english: "week", status: "learning" },
+            { spanish: "tarde", english: "afternoon, late", status: "learning" },
+            { spanish: "medio", english: "half, middle", status: "learning" },
+            { spanish: "lado", english: "side", status: "learning" },
+            { spanish: "final", english: "end", status: "learning" },
+            { spanish: "principio", english: "beginning", status: "learning" },
+            { spanish: "centro", english: "center", status: "learning" },
+            { spanish: "derecha", english: "right", status: "learning" },
+            { spanish: "izquierda", english: "left", status: "learning" },
+            { spanish: "arriba", english: "up, above", status: "learning" },
+            { spanish: "abajo", english: "down, below", status: "learning" },
+            { spanish: "dentro", english: "inside", status: "learning" },
+            { spanish: "fuera", english: "outside", status: "learning" },
+            { spanish: "cerca", english: "near, close", status: "learning" },
+            { spanish: "lejos", english: "far", status: "learning" },
+            { spanish: "delante", english: "in front", status: "learning" },
+            { spanish: "detrás", english: "behind", status: "learning" },
+            { spanish: "encima", english: "on top", status: "learning" },
+            { spanish: "debajo", english: "underneath", status: "learning" },
+            { spanish: "ropa", english: "clothes", status: "learning" },
+            { spanish: "camisa", english: "shirt", status: "learning" },
+            { spanish: "pantalón", english: "pants", status: "learning" },
+            { spanish: "zapato", english: "shoe", status: "learning" },
+            { spanish: "vestido", english: "dress", status: "learning" },
+            { spanish: "sombrero", english: "hat", status: "learning" },
+            { spanish: "chaqueta", english: "jacket", status: "learning" },
+            { spanish: "abrigo", english: "coat", status: "learning" },
+            { spanish: "calcetín", english: "sock", status: "learning" },
+            { spanish: "reloj", english: "watch, clock", status: "learning" },
+            { spanish: "teléfono", english: "telephone", status: "learning" },
+            { spanish: "computadora", english: "computer", status: "learning" },
+            { spanish: "ordenador", english: "computer (Spain)", status: "learning" },
+            { spanish: "televisión", english: "television", status: "learning" },
+            { spanish: "radio", english: "radio", status: "learning" },
+            { spanish: "película", english: "movie, film", status: "learning" },
+            { spanish: "música", english: "music", status: "learning" },
+            { spanish: "canción", english: "song", status: "learning" },
+            { spanish: "fiesta", english: "party", status: "learning" },
+            { spanish: "regalo", english: "gift", status: "learning" },
+            { spanish: "cumpleaños", english: "birthday", status: "learning" },
+            { spanish: "Navidad", english: "Christmas", status: "learning" },
+            { spanish: "año nuevo", english: "New Year", status: "learning" },
+            { spanish: "por qué", english: "why", status: "learning" }
+        ];
+
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let practiceQueue = [];
+
+        // Load saved vocabulary from localStorage
+        function loadVocabulary() {
+            const saved = localStorage.getItem('spanishVocab');
+            if (saved) {
+                vocabulary = JSON.parse(saved);
+            }
+        }
+
+        // Save vocabulary to localStorage
+        function saveVocabulary() {
+            localStorage.setItem('spanishVocab', JSON.stringify(vocabulary));
+        }
+
+        // Initialize the app
+        function init() {
+            loadVocabulary();
+            updateStats();
+            renderPracticeCard();
+            renderVocabList();
+        }
+
+        // Show/hide tabs
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.content-panel').forEach(panel => panel.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'practice') {
+                renderPracticeCard();
+            } else if (tabName === 'manage') {
+                renderVocabList();
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const known = vocabulary.filter(v => v.status === 'known').length;
+            const learning = vocabulary.filter(v => v.status === 'learning').length;
+            
+            document.getElementById('knownCards').textContent = known;
+            document.getElementById('learningCards').textContent = learning;
+        }
+
+        // Create practice queue
+        function createPracticeQueue() {
+            const learningWords = vocabulary.filter(v => v.status === 'learning');
+            const knownWords = vocabulary.filter(v => v.status === 'known');
+            
+            // If we have learning words, focus heavily on those
+            if (learningWords.length > 0) {
+                // Use mostly learning words (90%) with occasional known words (10%) for review
+                const queueSize = Math.max(20, learningWords.length);
+                const learningCount = Math.floor(queueSize * 0.9);
+                const knownCount = Math.floor(queueSize * 0.1);
+                
+                // Shuffle and take samples
+                const shuffledLearning = [...learningWords].sort(() => Math.random() - 0.5);
+                const shuffledKnown = [...knownWords].sort(() => Math.random() - 0.5);
+                
+                practiceQueue = [
+                    ...shuffledLearning.slice(0, learningCount),
+                    ...shuffledKnown.slice(0, knownCount)
+                ].sort(() => Math.random() - 0.5); // Mix them together
+            } else {
+                // If all words are known, just use all vocabulary
+                practiceQueue = [...vocabulary].sort(() => Math.random() - 0.5);
+            }
+            
+            currentCardIndex = 0;
+        }
+
+        // Render practice card
+        function renderPracticeCard() {
+            const container = document.getElementById('practiceContent');
+            
+            if (vocabulary.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No vocabulary yet!</h2>
+                        <p>Add some words to get started with your Spanish learning journey.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (practiceQueue.length === 0 || currentCardIndex >= practiceQueue.length) {
+                createPracticeQueue();
+            }
+
+            const currentCard = practiceQueue[currentCardIndex];
+            isFlipped = false;
+
+            container.innerHTML = `
+                <div class="card-container">
+                    <div class="card" id="flashcard" onclick="flipCard()">
+                        <div class="card-face card-front">
+                            <div class="card-word">${currentCard.spanish}</div>
+                        </div>
+                        <div class="card-face card-back">
+                            <div class="card-word">${currentCard.english}</div>
+                            ${currentCard.conjugations ? `<div class="card-conjugations">${currentCard.conjugations.replace(/, /g, '\n')}</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-success" onclick="markKnown()">✓ I Know This</button>
+                    <button class="btn btn-skip" onclick="nextCard()">→ Next Card</button>
+                    <button class="btn btn-primary" onclick="shuffleDeck()">🔀 Shuffle</button>
+                </div>
+            `;
+        }
+
+        // Flip card
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            card.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        // Mark card as known
+        function markKnown() {
+            const currentCard = practiceQueue[currentCardIndex];
+            const index = vocabulary.findIndex(v => v.spanish === currentCard.spanish);
+            vocabulary[index].status = 'known';
+            saveVocabulary();
+            updateStats();
+            nextCard();
+        }
+
+        // Next card
+        function nextCard() {
+            currentCardIndex++;
+            if (currentCardIndex >= practiceQueue.length) {
+                createPracticeQueue();
+            }
+            renderPracticeCard();
+        }
+
+        // Shuffle deck
+        function shuffleDeck() {
+            createPracticeQueue();
+            renderPracticeCard();
+        }
+
+        // Add new vocabulary
+        function addVocab() {
+            const spanish = document.getElementById('spanishInput').value.trim();
+            const english = document.getElementById('englishInput').value.trim();
+
+            if (!spanish || !english) {
+                alert('Please fill in both fields');
+                return;
+            }
+
+            vocabulary.push({
+                spanish: spanish,
+                english: english,
+                status: 'learning'
+            });
+
+            saveVocabulary();
+            updateStats();
+            
+            document.getElementById('spanishInput').value = '';
+            document.getElementById('englishInput').value = '';
+            
+            alert('Vocabulary added! 🎉');
+        }
+
+        // Render vocabulary list
+        function renderVocabList() {
+            const container = document.getElementById('vocabList');
+            
+            if (vocabulary.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #9ca3af;">No vocabulary yet</div>';
+                return;
+            }
+
+            container.innerHTML = vocabulary.map((vocab, index) => `
+                <div class="vocab-item">
+                    <div class="vocab-words">
+                        <div class="vocab-spanish">${vocab.spanish}</div>
+                        <div class="vocab-english">${vocab.english}</div>
+                    </div>
+                    <div>
+                        <span class="vocab-status status-${vocab.status}">
+                            ${vocab.status === 'known' ? '✓ Known' : '📚 Learning'}
+                        </span>
+                        <button class="btn-delete" onclick="deleteVocab(${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete vocabulary
+        function deleteVocab(index) {
+            if (confirm('Delete this vocabulary item?')) {
+                vocabulary.splice(index, 1);
+                saveVocabulary();
+                updateStats();
+                renderVocabList();
+                renderPracticeCard();
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice').classList.contains('active')) {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.key === 'ArrowRight') {
+                    nextCard();
+                } else if (e.key === 'k' || e.key === 'K') {
+                    markKnown();
+                }
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
